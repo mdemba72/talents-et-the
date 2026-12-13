@@ -92,6 +92,14 @@ nav button.on{color:var(--co)}
 <div id="app"><main><div class="center"><div class="welcome"><h1 style="font-size:36px">Talents &amp; Thé</h1><p style="font-weight:700">Chargement…</p></div></div></main></div>
 <div id="toast" class="toast" hidden></div>
 <div id="modal" class="modal" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ====== À REMPLIR avec la configuration du projet Firebase (Console > Paramètres du projet > Vos applications > Web).
+   Laissé vide : l'appli reste en version de test (données sur chaque téléphone). ====== */
+const FIREBASE_CONFIG = null;
+</script>
 <script>
 {
 /* Version de test : tout fonctionne, les données restent sur l'appareil de chaque personne (pas de partage entre membres). */
@@ -165,7 +173,17 @@ const api = {
   upd: (c, id, d) => { S[c] = S[c].map(x => x.id === id ? Object.assign({}, x, d) : x); },
   del: (c, id) => { S[c] = S[c].filter(x => x.id !== id); }
 };
-function write(fn) { const r = fn(api); save(); render(); return r === undefined ? true : r; }
+let db = null;
+const fsApi = {
+  add: (c, d) => { const ref = db.collection(c).doc(); ref.set(d); return {id: ref.id}; },
+  set: (c, id, d) => { db.doc(c + '/' + id).set(d); },
+  upd: (c, id, d) => { db.doc(c + '/' + id).update(d); },
+  del: (c, id) => { db.doc(c + '/' + id).delete(); }
+};
+function write(fn) {
+  if (db) { try { fn(fsApi); } catch (e) { toast('Petit souci de connexion. Réessayez.'); } return true; }
+  const r = fn(api); save(); render(); return r === undefined ? true : r;
+}
 
 /* ---------- helpers ---------- */
 const me = () => S.membres.find(m => m.id === myKey) || null;
@@ -201,6 +219,7 @@ function back() { const h = st.history.pop(); if (h) Object.assign(st, h, {formE
 
 /* ---------- écrans ---------- */
 function banners() {
+  if (db) return '';
   return `<div class="banner info">${ic(P.lock, 22)}<span><b>Version de test.</b> Tout fonctionne, mais vos actions restent sur votre téléphone : les autres membres ne les voient pas encore.</span></div>`;
 }
 function atelierCard(a) {
@@ -324,7 +343,7 @@ function screenMember() {
       <div class="field"><label for="p-tal">Mon talent</label><input id="p-tal" data-p="talent" value="${esc(st.prof.talent)}" maxlength="60" placeholder="Ex. Tricot, chant, peinture…"></div>
       ${st.formErr ? `<p class="err" role="alert">${esc(st.formErr)}</p>` : ''}
       <button class="btn" type="button" data-a="submit">Enregistrer</button></form>
-      <button class="btn ghost" data-a="reset">Recommencer le test à zéro</button>`;
+      ${db ? '' : '<button class="btn ghost" data-a="reset">Recommencer le test à zéro</button>'}`;
   }
   return h;
 }
@@ -458,10 +477,34 @@ document.addEventListener('keydown', e => {
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 
 /* ---------- démarrage ---------- */
+async function startShared() {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const cred = await firebase.auth().signInAnonymously();
+  myKey = cred.user.uid; db = firebase.firestore();
+  const seed = SEED();
+  S = {config: seed.config, membres: [], invites: [], ateliers: [], inscriptions: [], apports: [], messages: []};
+  const cfg = await db.doc('config/app').get();
+  if (!cfg.exists) { /* premier lancement : on dépose le programme de départ */
+    const b = db.batch();
+    b.set(db.doc('config/app'), seed.config);
+    ['membres','invites','ateliers','apports','messages'].forEach(c => seed[c].forEach(x => { const {id, ...d} = x; b.set(db.doc(c + '/' + id), d); }));
+    await b.commit();
+  }
+  let first = true;
+  ['membres','invites','ateliers','inscriptions','apports','messages'].forEach(c => db.collection(c).onSnapshot(snap => {
+    S[c] = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
+    const a = document.activeElement;
+    if (!(a && a.matches && a.matches('main input, main textarea'))) render();
+  }, () => toast('Connexion perdue. Les infos ne sont peut-être plus à jour.')));
+}
+if (FIREBASE_CONFIG && window.firebase) { startShared().catch(() => { db = null; toast('Connexion impossible, passage en version de test.'); startLocal(); }); }
+else startLocal();
+function startLocal() {
 try { S = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { S = null; }
 if (!S || !S.ateliers) S = SEED();
 try { myKey = localStorage.getItem('tt-key'); if (!myKey) { myKey = 'moi-' + lid(); localStorage.setItem('tt-key', myKey); } } catch (e) { myKey = 'moi-' + lid(); }
 render();
+}
 }
 </script>
 </body>
