@@ -96,9 +96,10 @@ nav button.on{color:var(--co)}
 window.onerror = function (m) { var a = document.getElementById('app'); if (a && /Chargement/.test(a.textContent)) a.innerHTML = '<main><div class="center"><div class="welcome"><h1>Talents &amp; Thé</h1><p>Ce téléphone n\'arrive pas à ouvrir l\'appli. Essayez avec Chrome ou Safari à jour.</p><p style="font-size:14px">' + String(m).replace(/</g, '&lt;') + '</p></div></div></main>'; };
 </script>
 <script>
-{
+(function () {
+'use strict';
 /* Version de test : tout fonctionne, les données restent sur l'appareil de chaque personne (pas de partage entre membres). */
-const $ = s => document.querySelector(s);
+const qs = s => document.querySelector(s);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
 const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -185,15 +186,15 @@ const activeMembers = () => S.membres.filter(m => m.status === 'actif').sort((a,
 const openInvites = () => S.invites.filter(i => !i.claimedBy || !S.membres.some(m => m.id === i.claimedBy)).sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr'));
 
 let toastT = null;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3800); }
+function toast(msg) { const t = qs('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3800); }
 let modalYes = null;
 function ask(title, text, yesLabel, fn) {
   modalYes = fn;
-  const m = $('#modal');
+  const m = qs('#modal');
   m.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt">${esc(title)}</h3><p>${esc(text)}</p><div class="two"><button class="btn ghost" data-a="modalNo">Annuler</button><button class="btn" data-a="modalYes">${esc(yesLabel)}</button></div></div>`;
   m.hidden = false; m.querySelector('[data-a=modalYes]').focus();
 }
-function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; modalYes = null; }
+function closeModal() { qs('#modal').hidden = true; qs('#modal').innerHTML = ''; modalYes = null; }
 function go(screen, extra) {
   st.history.push({screen: st.screen, atelierId: st.atelierId, memberId: st.memberId});
   if (st.history.length > 30) st.history.shift();
@@ -368,7 +369,7 @@ function navbar() {
   return `<nav>${b('home', P.home, 'Accueil')}${b('agenda', P.cal, 'Agenda')}${b('propose', P.plus, 'Proposer')}${b('members', P.users, 'Membres')}${b('chat', P.chat, 'Messages')}</nav>`;
 }
 function render() {
-  const app = $('#app');
+  const app = qs('#app');
   if (!me()) { app.innerHTML = `<main>${screenJoin()}</main>`; return; }
   const scr = {home: screenHome, agenda: screenAgenda, atelier: screenAtelier, propose: screenPropose, members: screenMembers, member: screenMember, chat: screenChat}[st.screen] || screenHome;
   app.innerHTML = header() + `<main>${banners()}${scr()}</main>` + navbar();
@@ -441,7 +442,7 @@ const F = {
   chatform: () => {
     const text = st.draft.trim(); if (!text) return;
     st.draft = ''; write(x => { x.add('messages', {key: myKey, name: me().name, text, at: Date.now()}); });
-    const inp = $('#draft'); if (inp) inp.focus();
+    const inp = qs('#draft'); if (inp) inp.focus();
   }
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el) return; const fn = A[el.dataset.a]; if (!fn) return; e.preventDefault(); fn(el); });
@@ -456,16 +457,16 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'newItem') { e.preventDefault(); const b = document.querySelector('[data-a=addItem]'); if (b) A.addItem(b); return; }
   if (e.key === 'Enter' && e.target.matches && e.target.matches('form input')) { const fm = e.target.closest('form'); if (fm && F[fm.id]) { e.preventDefault(); F[fm.id](); return; } }
-  if (e.key === 'Escape' && !$('#modal').hidden) closeModal();
+  if (e.key === 'Escape' && !qs('#modal').hidden) closeModal();
 });
-$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+qs('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 
 /* ---------- démarrage ---------- */
 try { S = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { S = null; }
 if (!S || !S.ateliers) S = SEED();
 try { myKey = localStorage.getItem('tt-key'); if (!myKey) { myKey = 'moi-' + lid(); localStorage.setItem('tt-key', myKey); } } catch (e) { myKey = 'moi-' + lid(); }
 render();
-}
+})();
 </script>
 </body>
 </html>
