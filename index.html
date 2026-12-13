@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Talents &amp; Thé</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
 :root{color-scheme:light;--bg:#FFF6E9;--ink:#2B1B12;--soft:#5A4436;--co:#D9431E;--co2:#B8361A;--sun:#FFC531;--sun2:#FFE6A6;--te:#0B7A70;--vi:#6B3FA8;--card:#fff;--line:#F1DCC4}
 *{box-sizing:border-box;min-width:0}
@@ -89,14 +89,17 @@ nav button.on{color:var(--co)}
 </style>
 </head>
 <body>
-<div id="app"><main><div class="center"><div class="welcome"><h1 style="font-size:36px">Talents &amp; Thé</h1><p style="font-weight:700">Chargement…</p></div></div></main></div>
+<div id="app"><main><div class="center"><div class="welcome"><h1 style="font-size:36px">Talents &amp; Thé</h1><p style="font-weight:700">Chargement…</p><noscript><p>Activez JavaScript pour utiliser l'appli.</p></noscript></div></div></main></div>
 <div id="toast" class="toast" hidden></div>
 <div id="modal" class="modal" hidden></div>
+<script>
+window.onerror = function (m) { var a = document.getElementById('app'); if (a && /Chargement/.test(a.textContent)) a.innerHTML = '<main><div class="center"><div class="welcome"><h1>Talents &amp; Thé</h1><p>Ce téléphone n\'arrive pas à ouvrir l\'appli. Essayez avec Chrome ou Safari à jour.</p><p style="font-size:14px">' + String(m).replace(/</g, '&lt;') + '</p></div></div></main>'; };
+</script>
 <script>
 {
 /* Version de test : tout fonctionne, les données restent sur l'appareil de chaque personne (pas de partage entre membres). */
 const $ = s => document.querySelector(s);
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
 const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
