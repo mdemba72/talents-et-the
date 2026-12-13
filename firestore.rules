@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    // Chaque personne (connexion anonyme) lit tout le cercle
+    match /{coll}/{id} {
+      allow read: if signedIn();
+    }
+    // Profil : chacun ne modifie que le sien
+    match /membres/{uid} {
+      allow create, update: if signedIn() && request.auth.uid == uid;
+    }
+    // Réservations et messages : on ne crée / supprime que les siens
+    match /inscriptions/{id} {
+      allow create: if signedIn() && request.resource.data.key == request.auth.uid;
+      allow delete: if signedIn() && resource.data.key == request.auth.uid;
+    }
+    match /messages/{id} {
+      allow create: if signedIn() && request.resource.data.key == request.auth.uid;
+      allow delete: if signedIn() && resource.data.key == request.auth.uid;
+    }
+    // Ateliers, apports, invités : ouverts aux membres connectés
+    match /ateliers/{id} { allow write: if signedIn(); }
+    match /apports/{id}  { allow write: if signedIn(); }
+    match /invites/{id}  { allow update: if signedIn(); }
+    // Premier lancement : dépôt du programme de départ
+    match /config/{id}   { allow create: if signedIn(); }
+    match /invites/{id}  { allow create: if signedIn() && !exists(/databases/$(database)/documents/config/app); }
+    match /membres/hote  { allow create: if signedIn() && !exists(/databases/$(database)/documents/config/app); }
+    match /messages/m0   { allow create: if signedIn() && !exists(/databases/$(database)/documents/config/app); }
+  }
+}
