@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Talents &amp; Thé</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#D9431E">
+<meta name="apple-mobile-web-app-title" content="Talents & Thé">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
 :root{color-scheme:light;--bg:#FFF6E9;--ink:#2B1B12;--soft:#5A4436;--co:#D9431E;--co2:#B8361A;--sun:#FFC531;--sun2:#FFE6A6;--te:#0B7A70;--vi:#6B3FA8;--card:#fff;--line:#F1DCC4}
@@ -80,6 +85,13 @@ textarea{resize:vertical}
 nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:800;color:#6B5A50;min-height:72px;padding:6px 2px}
 nav button.on{color:var(--co)}
+.badge{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#FFC531;color:#2B1B12;border:2px solid #fff;font:800 14px/20px 'Nunito',sans-serif;text-align:center}
+nav .badge{top:4px;right:calc(50% - 26px);background:var(--co);color:#fff}
+nav button{position:relative}
+.notif{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:0;border-radius:18px;padding:14px;width:100%}
+.notif.new{background:var(--sun2);box-shadow:inset 6px 0 0 var(--co)}
+.notif .grow{flex:1;display:flex;flex-direction:column;gap:2px}
+.seen{background:none;border:0;color:var(--te);font-weight:800;font-size:13px;padding:4px;min-height:32px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:16px;z-index:20;max-width:min(92vw,480px);text-align:center}
 .modal{position:fixed;inset:0;background:rgba(43,27,18,.55);display:grid;place-items:center;z-index:30;padding:20px}
 .modal .card{max-width:420px;width:100%}
@@ -150,7 +162,8 @@ const P = {
   star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
   cake: '<path d="M3 20h18M5 20v-6h14v6M8 14v-3h8v3M12 11V8"/>',
   send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
-  x: '<path d="M6 6l12 12M18 6L6 18"/>'
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  bell: '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/>'
 };
 
 /* ---------- données de départ (programme réel, sans adresse ni donnée personnelle) ---------- */
@@ -174,6 +187,7 @@ const SEED = () => ({
 });
 const STORE = 'tt-test-v1';
 let S = null, myKey = null;
+const VERSION = 'v6';
 const st = {screen: 'home', atelierId: null, form: null, formErr: '', draft: '', memberId: null, newItem: '', join: {name: '', talent: '', inviteId: '', free: false}, prof: null, history: []};
 
 const lid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -196,6 +210,58 @@ function write(fn) {
   const r = fn(api); save(); render(); return r === undefined ? true : r;
 }
 
+/* ---------- notifications (nouveaux messages du groupe) ---------- */
+const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, String(v)); } catch (e) {} return null; };
+let freshIds = {};          /* messages arrivés pendant que l'appli est ouverte, pas encore vus */
+const lastSeen = () => { const m = me(); return Math.max(Number(LS('tt-vu')) || 0, (m && Number(m.lu)) || 0); };
+const myOldKeys = () => { const r = []; S.invites.forEach(i => { if (i.claimedBy === myKey && i.anciens) i.anciens.forEach(k => r.push(k)); }); return r; };
+const isMineKey = k => k === myKey || myOldKeys().indexOf(k) >= 0;
+const othersMsgs = () => S.messages.filter(m => !isMineKey(m.key)).sort((a, b) => (b.at || 0) - (a.at || 0));
+const isUnread = (m, seen) => !isMineKey(m.key) && ((m.at || 0) > seen || !!freshIds[m.id]);
+const unreadCount = () => { const seen = lastSeen(); return S.messages.filter(m => isUnread(m, seen)).length; };
+function markRead() {
+  if (document.hidden || !me()) return;
+  const newest = S.messages.reduce((x, m) => Math.max(x, m.at || 0), 0);
+  freshIds = {};
+  if (newest > (Number(LS('tt-vu')) || 0)) LS('tt-vu', newest);
+  const m = me();
+  if (newest > (Number(m.lu) || 0)) {
+    if (db) { try { db.doc('membres/' + myKey).update({lu: newest}); } catch (e) {} }
+    else { m.lu = newest; save(); }
+  }
+}
+function updateBadges() {
+  const n = unreadCount();
+  document.title = (n ? '(' + n + ') ' : '') + 'Talents & Thé';
+  try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) {}
+}
+const alertsSupported = () => 'Notification' in window && 'serviceWorker' in navigator;
+const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let swReg = null;
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }, () => {}); } catch (e) {} }
+function systemAlert(title, body) {
+  if (!alertsSupported() || Notification.permission !== 'granted') return;
+  const opts = {body: body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'tt-messages', renotify: true, data: {url: location.href.split('#')[0]}};
+  const fallback = () => { try { new Notification(title, opts); } catch (e) {} };
+  if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(r => r.showNotification(title, opts), fallback);
+  else fallback();
+}
+function onNewMessages(list) {
+  list = list.filter(m => !isMineKey(m.key));
+  if (!list.length) return;
+  list.forEach(m => { freshIds[m.id] = true; });
+  const last = list[list.length - 1], who = memberName(last.key, last.name);
+  const watching = st.screen === 'chat' && !document.hidden;
+  if (!watching) {
+    const title = list.length > 1 ? list.length + ' nouveaux messages' : 'Nouveau message de ' + who;
+    const body = (list.length > 1 ? who + ' : ' : '') + String(last.text || '').slice(0, 120);
+    if (!document.hidden) toast('🔔 ' + title);
+    if (document.hidden || st.screen !== 'notifs') systemAlert(title, body);
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S && me()) render(); });
+
 /* ---------- helpers ---------- */
 const me = () => S.membres.find(m => m.id === myKey) || null;
 const memberName = (id, fallback) => { const m = S.membres.find(x => x.id === id); return (m && m.name) || fallback || 'Un membre'; };
@@ -207,7 +273,9 @@ const visibleAteliers = () => S.ateliers.slice().sort((a, b) => ((a.date || '9')
 const upcoming = () => visibleAteliers().filter(a => !a.date || a.date >= todayStr());
 const past = () => visibleAteliers().filter(a => a.date && a.date < todayStr()).reverse();
 const canManage = a => a && a.createdBy === myKey;
-const activeMembers = () => S.membres.filter(m => m.status === 'actif').sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr'));
+const hiddenKeys = () => { const r = {}; S.invites.forEach(i => (i.anciens || []).forEach(k => { if (k !== i.claimedBy) r[k] = true; })); return r; };
+const activeMembers = () => { const h = hiddenKeys(); return S.membres.filter(m => m.status === 'actif' && !h[m.id]).sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr')); };
+const takenInvites = () => S.invites.filter(i => i.claimedBy && S.membres.some(m => m.id === i.claimedBy)).sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr'));
 const openInvites = () => S.invites.filter(i => !i.claimedBy || !S.membres.some(m => m.id === i.claimedBy)).sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr'));
 
 let toastT = null;
@@ -246,6 +314,8 @@ function atelierCard(a) {
 function screenHome() {
   const next = upcoming()[0], m = me();
   let h = `<h2>Bonjour ${esc(m ? m.name : '')} !</h2>`;
+  const nu = unreadCount();
+  if (nu) h += `<button class="btn" style="display:flex;align-items:center;justify-content:center;gap:10px" data-a="nav" data-s="notifs">${ic(P.bell, 24, '#fff')}${nu > 1 ? nu + ' nouveaux messages' : '1 nouveau message'} · Lire</button>`;
   if (next) {
     const t = themeOf(next.theme), n = inscrits(next.id).length, mine = myInscription(next.id), free = apportsOf(next.id).filter(x => !x.whoKey).length;
     h += `<div class="hero">
@@ -358,18 +428,42 @@ function screenMember() {
   }
   return h;
 }
+const readersOf = m => activeMembers().filter(x => !isMineKey(x.id) && (Number(x.lu) || 0) >= (m.at || 0));
 function msgHtml() {
   const list = S.messages.slice().sort((a, b) => (a.at || 0) - (b.at || 0));
   if (!list.length) return '<p class="muted">Aucun message pour l\'instant. Dites bonjour !</p>';
   return list.map(m => {
-    const mine = m.key === myKey, del = mine ? `<button data-a="delMsg" data-id="${esc(m.id)}">Supprimer</button>` : '';
-    if (mine) return `<div class="bub me">${esc(m.text)}</div><div class="meta r">${esc(fmtTime(m.at))}${del}</div>`;
+    const mine = isMineKey(m.key), del = m.key === myKey ? `<button data-a="delMsg" data-id="${esc(m.id)}">Supprimer</button>` : '';
+    if (mine) { const nr = readersOf(m).length; return `<div class="bub me">${esc(m.text)}</div><div class="meta r">${esc(fmtTime(m.at))}${nr ? `<button class="seen" data-a="readers" data-id="${esc(m.id)}">✓ Vu par ${nr}</button>` : '<span>Pas encore lu</span>'}${del}</div>`; }
     return `<div style="display:flex;flex-direction:column;gap:2px;align-self:flex-start;max-width:82%"><span class="who">${esc(memberName(m.key, m.name))}</span><div class="bub them" style="max-width:100%">${esc(m.text)}</div><div class="meta">${esc(fmtTime(m.at))}</div></div>`;
   }).join('');
 }
 function screenChat() {
   return `<h2>Discussion du groupe</h2><div class="msgs" id="msgs">${msgHtml()}</div>
   <form id="chatform" class="composer" novalidate><label for="draft" style="position:absolute;left:-9999px">Votre message</label><input id="draft" data-k="draft" value="${esc(st.draft)}" placeholder="Écrire un message…" maxlength="1000" autocomplete="off"><button class="send" type="button" data-a="submit" aria-label="Envoyer">${ic(P.send, 24, '#fff', 2.2)}</button></form>`;
+}
+function alertsCard() {
+  let h = '<div class="card"><b>Alertes sur ce téléphone</b>';
+  if (alertsSupported() && Notification.permission === 'granted') {
+    h += `<div class="banner ok">${ic(P.bell, 22)}<span>Les alertes sont activées. Le téléphone vous prévient à chaque nouveau message.</span></div><button class="btn ghost small" data-a="testAlert">Envoyer une alerte d'essai</button>`;
+  } else if (alertsSupported() && Notification.permission === 'denied') {
+    h += `<div class="banner warn"><span>Les alertes sont bloquées sur ce téléphone. Pour les autoriser : ${isIOS() ? 'Réglages › Notifications › Talents &amp; Thé' : 'touchez le cadenas à gauche de l\'adresse › Notifications › Autoriser'}.</span></div>`;
+  } else if (alertsSupported()) {
+    h += `<p>Recevez une alerte du téléphone à chaque nouveau message du groupe.</p><button class="btn te" data-a="enableAlerts">Activer les alertes</button>`;
+  } else if (isIOS() && !isStandalone()) {
+    h += `<p>Sur iPhone, les alertes marchent seulement si l'appli est sur l'écran d'accueil :</p><p>1. Touchez le bouton <b>Partager</b> (carré avec une flèche vers le haut) en bas de Safari.<br>2. Choisissez <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.<br>3. Ouvrez l'appli depuis la nouvelle icône, revenez ici et touchez « Activer les alertes ».</p>`;
+  } else {
+    h += `<p>Ce téléphone ne permet pas les alertes. Le compteur sur la cloche vous indique les nouveaux messages.</p>`;
+  }
+  h += `<p class="muted" style="font-size:15px">L'alerte arrive quand l'appli est ouverte ou vient d'être mise de côté. Si elle était fermée, le compteur vous montre les nouveaux messages dès que vous la rouvrez.</p></div>`;
+  return h;
+}
+function screenNotifs() {
+  const list = othersMsgs().slice(0, 30), nw = st.notifNew || {};
+  let h = `<h2>Notifications</h2><p class="muted">Un avis pour chaque nouveau message du groupe.</p>`;
+  h += list.length ? list.map(m => `<button class="notif ${nw[m.id] ? 'new' : ''}" data-a="nav" data-s="chat"><div class="av" style="width:46px;height:46px;font-size:20px;background:${nw[m.id] ? 'var(--co)' : 'var(--sun2)'}">${ic(P.chat, 24, nw[m.id] ? '#fff' : '#2B1B12')}</div><div class="grow"><b>${nw[m.id] ? 'Nouveau message' : 'Message'} de ${esc(memberName(m.key, m.name))}</b><span style="font-size:16px;overflow-wrap:anywhere">« ${esc(String(m.text || '').slice(0, 90))}${String(m.text || '').length > 90 ? '…' : ''} »</span><span class="muted" style="font-size:14px">${esc(fmtTime(m.at))}</span></div></button>`).join('') : '<div class="card"><p>Aucune notification pour l\'instant.</p></div>';
+  h += alertsCard() + `<p class="muted" style="font-size:13px;text-align:center">Talents &amp; Thé · version ${VERSION}</p>`;
+  return h;
 }
 function screenJoin() {
   const oi = openInvites();
@@ -378,33 +472,44 @@ function screenJoin() {
     <h1 style="font-size:38px">Talents &amp; Thé</h1>
     <p style="font-weight:700;font-size:20px">Chaque semaine, un membre partage son talent, autour d'un thé.</p></div>
     <form id="joinform" class="card" novalidate><h3>Présentez-vous</h3><p class="muted" style="font-size:16px">Une seule fois. Ensuite, l'accueil, l'agenda, les membres et les messages apparaissent en bas de l'écran.</p>
-    ${oi.length && !st.join.free ? `<div class="field"><span style="font-weight:800">Touchez votre prénom</span><div class="chips">${oi.map(i => `<button type="button" class="chip ${st.join.inviteId === i.id ? 'on' : ''}" data-a="pickInvite" data-id="${esc(i.id)}" aria-pressed="${st.join.inviteId === i.id}">${esc(i.name)}</button>`).join('')}</div><button type="button" class="link" data-a="notListed">Mon prénom n'est pas dans la liste</button></div>` : `<div class="field"><label for="j-name">Votre prénom</label><input id="j-name" data-j="name" value="${esc(st.join.name)}" maxlength="30" autocomplete="given-name"></div>${oi.length ? '<button type="button" class="link" data-a="backToList">Revenir à la liste des invités</button>' : ''}`}
+    ${st.join.again ? `<div class="field"><span style="font-weight:800">Vous étiez déjà inscrit(e) ? Touchez votre prénom</span><div class="chips">${takenInvites().map(i => `<button type="button" class="chip ${st.join.inviteId === i.id ? 'on' : ''}" data-a="pickInvite" data-id="${esc(i.id)}" aria-pressed="${st.join.inviteId === i.id}">${esc(i.name)}</button>`).join('')}</div><button type="button" class="link" data-a="backToList">Revenir à la liste des invités</button></div>` : oi.length && !st.join.free ? `<div class="field"><span style="font-weight:800">Touchez votre prénom</span><div class="chips">${oi.map(i => `<button type="button" class="chip ${st.join.inviteId === i.id ? 'on' : ''}" data-a="pickInvite" data-id="${esc(i.id)}" aria-pressed="${st.join.inviteId === i.id}">${esc(i.name)}</button>`).join('')}</div><button type="button" class="link" data-a="notListed">Mon prénom n'est pas dans la liste</button>${takenInvites().length ? '<button type="button" class="link" data-a="again">Déjà inscrit(e) ? (nouveau téléphone, icône d\'écran d\'accueil)</button>' : ''}</div>` : `<div class="field"><label for="j-name">Votre prénom</label><input id="j-name" data-j="name" value="${esc(st.join.name)}" maxlength="30" autocomplete="given-name"></div>${oi.length ? '<button type="button" class="link" data-a="backToList">Revenir à la liste des invités</button>' : ''}${takenInvites().length ? '<button type="button" class="link" data-a="again">Déjà inscrit(e) ? (nouveau téléphone, icône d\'écran d\'accueil)</button>' : ''}`}
     <div class="field"><label for="j-tal">Votre talent (ce que vous aimeriez partager)</label><input id="j-tal" data-j="talent" value="${esc(st.join.talent)}" maxlength="60" placeholder="Ex. tricot, chant, pâtisserie…"></div>
     ${st.formErr ? `<p class="err" role="alert">${esc(st.formErr)}</p>` : ''}
     <button class="btn" type="button" data-a="submit">Entrer dans l'appli</button>
     </form>${banners()}</div>`;
 }
 function header() {
-  const m = me(), c = avc(myKey || 'x');
+  const m = me(), c = avc(myKey || 'x'), nu = unreadCount();
   return `<header><button class="brand" data-a="nav" data-s="home" aria-label="Accueil Talents et Thé"><span class="logo">${ic(P.cup, 24, '#D9431E', 2.2)}</span>Talents &amp; Thé</button>
-  <div class="hbtns">${m ? `<button class="round" style="background:${c[0]};color:${c[1]};border:3px solid #fff" data-a="member" data-id="${esc(myKey)}" aria-label="Mon profil">${esc(initial(m.name))}</button>` : ''}</div></header>`;
+  <div class="hbtns">${m ? `<button class="round" style="background:#fff;color:#D9431E" data-a="nav" data-s="notifs" aria-label="Notifications${nu ? ', ' + nu + ' non lue(s)' : ''}">${ic(P.bell, 26, '#D9431E', 2.2)}${nu ? `<span class="badge">${nu > 99 ? '99+' : nu}</span>` : ''}</button>` : ''}${m ? `<button class="round" style="background:${c[0]};color:${c[1]};border:3px solid #fff" data-a="member" data-id="${esc(myKey)}" aria-label="Mon profil">${esc(initial(m.name))}</button>` : ''}</div></header>`;
 }
 function navbar() {
   const s = st.screen;
-  const b = (k, p, l) => `<button class="${k === s ? 'on' : ''}" data-a="nav" data-s="${k}" ${k === s ? 'aria-current="page"' : ''}>${ic(p, 28)}${l}</button>`;
+  const nu = unreadCount();
+  const b = (k, p, l) => `<button class="${k === s ? 'on' : ''}" data-a="nav" data-s="${k}" ${k === s ? 'aria-current="page"' : ''}>${ic(p, 28)}${l}${k === 'chat' && nu ? `<span class="badge">${nu > 99 ? '99+' : nu}</span>` : ''}</button>`;
   return `<nav>${b('home', P.home, 'Accueil')}${b('agenda', P.cal, 'Agenda')}${b('propose', P.plus, 'Proposer')}${b('members', P.users, 'Membres')}${b('chat', P.chat, 'Messages')}</nav>`;
 }
 function render() {
   const app = qs('#app');
   if (!me()) { app.innerHTML = `<main>${screenJoin()}</main>`; return; }
-  const scr = {home: screenHome, agenda: screenAgenda, atelier: screenAtelier, propose: screenPropose, members: screenMembers, member: screenMember, chat: screenChat}[st.screen] || screenHome;
+  if (st.screen === 'chat' || st.screen === 'notifs') markRead();
+  updateBadges();
+  const scr = {notifs: screenNotifs, home: screenHome, agenda: screenAgenda, atelier: screenAtelier, propose: screenPropose, members: screenMembers, member: screenMember, chat: screenChat}[st.screen] || screenHome;
   app.innerHTML = header() + `<main>${banners()}${scr()}</main>` + navbar();
   if (st.screen === 'chat') requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
 }
 
 /* ---------- actions ---------- */
 const A = {
-  nav: el => { const s = el.dataset.s; if (s === 'propose') st.form = null; go(s); },
+  nav: el => { const s = el.dataset.s; if (s === 'propose') st.form = null; if (s === 'notifs') { const seen = lastSeen(); st.notifNew = {}; S.messages.forEach(m => { if (isUnread(m, seen)) st.notifNew[m.id] = true; }); } go(s); },
+  readers: el => { const m = S.messages.find(x => x.id === el.dataset.id); if (m) toast('Vu par : ' + readersOf(m).map(x => x.name).join(', ')); },
+  enableAlerts: () => {
+    if (!alertsSupported()) return;
+    const done = p => { render(); if (p === 'granted') { toast('Alertes activées !'); systemAlert('Talents & Thé', 'Les alertes sont activées. Vous serez prévenu(e) des nouveaux messages.'); } else if (p === 'denied') toast('Alertes refusées.'); };
+    try { const r = Notification.requestPermission(done); if (r && r.then) r.then(done); } catch (e) { toast('Impossible d\'activer les alertes ici.'); }
+  },
+  testAlert: () => { systemAlert('Talents & Thé', 'Ceci est une alerte d\'essai : tout fonctionne !'); toast('Alerte envoyée. Regardez le haut de l\'écran.'); },
+  again: () => { st.join.again = true; st.join.free = false; st.join.inviteId = ''; st.formErr = ''; render(); },
   back: () => back(),
   open: el => { st.newItem = ''; go('atelier', {atelierId: el.dataset.id}); if (el.dataset.scroll) requestAnimationFrame(() => { const t = document.getElementById(el.dataset.scroll); if (t) t.scrollIntoView({block: 'start'}); }); },
   member: el => { st.prof = null; go('member', {memberId: el.dataset.id}); },
@@ -432,8 +537,8 @@ const A = {
   },
   delMsg: el => ask('Supprimer ce message ?', 'Il disparaîtra.', 'Supprimer', () => write(x => { x.del('messages', el.dataset.id); })),
   pickInvite: el => { st.join.inviteId = el.dataset.id; st.formErr = ''; render(); },
-  notListed: () => { st.join.free = true; st.join.inviteId = ''; render(); },
-  backToList: () => { st.join.free = false; render(); },
+  notListed: () => { st.join.free = true; st.join.again = false; st.join.inviteId = ''; render(); },
+  backToList: () => { st.join.free = false; st.join.again = false; st.join.inviteId = ''; render(); },
   reset: () => ask('Recommencer le test ?', 'Tout ce que vous avez fait sur ce téléphone sera effacé.', 'Recommencer', () => { try { localStorage.removeItem(STORE); } catch (e) {} S = SEED(); st.screen = 'home'; st.history = []; render(); }),
   submit: el => { const fm = el.closest('form'); const fn = fm && F[fm.id]; if (fn) fn(); },
   modalNo: () => closeModal(),
@@ -442,10 +547,17 @@ const A = {
 const F = {
   joinform: () => {
     const inv = !st.join.free && st.join.inviteId ? S.invites.find(i => i.id === st.join.inviteId) : null;
-    const name = inv ? inv.name : st.join.name.trim(), talent = st.join.talent.trim();
-    if (!name) { st.formErr = openInvites().length && !st.join.free ? 'Touchez votre prénom dans la liste.' : 'Indiquez votre prénom.'; render(); return; }
-    write(x => { x.set('membres', myKey, {name, talent, status: 'actif', joinedAt: Date.now()}); if (inv) x.upd('invites', inv.id, {claimedBy: myKey}); });
-    st.formErr = ''; st.screen = 'home'; render(); toast('Bienvenue, ' + name + ' !');
+    const old = inv && inv.claimedBy && inv.claimedBy !== myKey ? S.membres.find(m => m.id === inv.claimedBy) : null;
+    const name = inv ? inv.name : st.join.name.trim(), talent = st.join.talent.trim() || (old && old.talent) || '';
+    if (!name) { st.formErr = (openInvites().length && !st.join.free) || st.join.again ? 'Touchez votre prénom dans la liste.' : 'Indiquez votre prénom.'; render(); return; }
+    const prof = {name, talent, status: 'actif', joinedAt: Date.now()};
+    if (old && old.lu) prof.lu = old.lu;
+    const doJoin = () => {
+      write(x => { x.set('membres', myKey, prof); if (inv) x.upd('invites', inv.id, old ? {claimedBy: myKey, anciens: (inv.anciens || []).concat([old.id])} : {claimedBy: myKey}); });
+      st.formErr = ''; st.screen = 'home'; render(); toast('Bienvenue, ' + name + ' !');
+    };
+    if (old) { ask('Vous êtes bien ' + name + ' ?', 'Votre profil passera sur ce téléphone (ou cette icône).', 'Oui, c\'est moi', doJoin); return; }
+    doJoin();
   },
   pform: () => {
     const f = st.form, title = f.title.trim();
@@ -468,7 +580,7 @@ const F = {
   chatform: () => {
     const text = st.draft.trim(); if (!text) return;
     st.draft = ''; write(x => { x.add('messages', {key: myKey, name: me().name, text, at: Date.now()}); });
-    const inp = qs('#draft'); if (inp) inp.focus();
+    const inp = qs('#draft'); if (inp) { inp.value = ''; inp.focus(); }
   }
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el) return; const fn = A[el.dataset.a]; if (!fn) return; e.preventDefault(); fn(el); });
@@ -503,10 +615,17 @@ function startShared() {
     });
   }).then(() => {
     render();
+    let firstMsgs = true;
     ['membres','invites','ateliers','inscriptions','apports','messages'].forEach(c => db.collection(c).onSnapshot(snap => {
       S[c] = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
+      if (c === 'messages') {
+        if (!firstMsgs) onNewMessages(snap.docChanges().filter(ch => ch.type === 'added' && !ch.doc.metadata.hasPendingWrites).map(ch => Object.assign({id: ch.doc.id}, ch.doc.data())).sort((x, y) => (x.at || 0) - (y.at || 0)));
+        firstMsgs = false;
+      }
       const a = document.activeElement;
       if (!(a && a.matches && a.matches('main input, main textarea'))) render();
+      else if (st.screen === 'chat' && qs('#msgs')) { markRead(); qs('#msgs').innerHTML = msgHtml(); updateBadges(); window.scrollTo(0, document.body.scrollHeight); }
+      else updateBadges();
     }, () => toast('Connexion perdue. Les infos ne sont peut-être plus à jour.')));
   });
 }
