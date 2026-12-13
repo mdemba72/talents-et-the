@@ -4,94 +4,465 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Talents &amp; Thé · Programme des ateliers</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<title>Talents &amp; Thé</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
-:root{color-scheme:light;--bg:#FFF6E9;--ink:#2B1B12;--soft:#5A4436;--co:#D9431E;--co2:#B8361A;--sun:#FFC531;--sun2:#FFE6A6;--te:#0B7A70;--vi:#6B3FA8;--line:#F1DCC4}
-*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#FFF6E9;--ink:#2B1B12;--soft:#5A4436;--co:#D9431E;--co2:#B8361A;--sun:#FFC531;--sun2:#FFE6A6;--te:#0B7A70;--vi:#6B3FA8;--card:#fff;--line:#F1DCC4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:18px/1.5 'Nunito',system-ui,sans-serif}
-#app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
-header{position:sticky;top:0;z-index:5;background:var(--co);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:64px;font:600 23px/1.1 'Fredoka',sans-serif}
+body{font:18px/1.45 'Nunito',system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #1F5FBF;outline-offset:2px}
+#app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
+header{position:sticky;top:0;z-index:5;background:var(--co);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:600 23px/1.1 'Fredoka',sans-serif;background:none;border:0;color:#fff;padding:0}
 .logo{width:40px;height:40px;border-radius:50%;background:var(--sun);display:grid;place-items:center;flex:none}
-main{flex:1;padding:18px 16px 32px;display:flex;flex-direction:column;gap:16px}
+.hbtns{display:flex;gap:8px;align-items:center}
+.round{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;font:700 20px 'Fredoka',sans-serif;position:relative}
+main{flex:1;padding:18px 16px 28px;display:flex;flex-direction:column;gap:16px}
 h1,h2,h3{font-family:'Fredoka',sans-serif;line-height:1.12;margin:0}
 h2{font-size:28px}h3{font-size:22px}
 p{margin:0}
 .muted{color:var(--soft)}
-.card{background:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .hero{background:var(--sun);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:10px}
-.tag{align-self:flex-start;font-weight:800;font-size:15px;padding:5px 12px;border-radius:999px}
-.ev{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:20px;padding:14px}
+.tag{align-self:flex-start;font-weight:800;font-size:14px;padding:5px 12px;border-radius:999px}
+.btn{border:0;border-radius:16px;padding:14px 18px;min-height:54px;font-weight:800;font-size:19px;background:var(--co);color:#fff;text-align:center}
+.btn.sun{background:var(--sun);color:var(--ink)}
+.btn.te{background:var(--te)}
+.btn.ghost{background:transparent;border:2px solid var(--ink);color:var(--ink)}
+.btn.small{min-height:46px;padding:10px 14px;font-size:16px;border-radius:14px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.link{background:none;border:0;color:var(--co2);font-weight:800;padding:8px 0;min-height:44px;display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:17px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{border:0;border-radius:20px;padding:16px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:116px}
+.tile b{font-size:19px;line-height:1.2}.tile span{font-size:15px}
+.row{display:flex;gap:12px;align-items:center}
+.ev{display:flex;gap:14px;align-items:center;text-align:left;background:#fff;border:0;border-radius:20px;padding:14px;min-height:84px;width:100%}
 .date{flex:none;width:64px;height:64px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .date small{font-size:13px;font-weight:800}.date b{font:700 27px 'Fredoka',sans-serif}
-.item{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:10px 14px;font-weight:700}
+.seats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.seat{aspect-ratio:1;border-radius:50%;border:2px dashed #B39C88;background:var(--bg);font-weight:800;font-size:16px;display:grid;place-items:center;padding:0}
+.seat.taken{border:2px solid var(--sun);background:var(--sun)}
+.seat.mine{border:2px solid var(--co);background:var(--co);color:#fff}
+.item{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 14px}
+.item .grow{flex:1 1 150px;display:flex;flex-direction:column}
+.row>input{flex:1}.row>.btn{flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
-.chip{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:17px}
-.banner{border-radius:16px;padding:12px 14px;font-size:17px;display:flex;gap:10px;align-items:flex-start}
-.info{background:var(--sun2)}.ok{background:#CFEFEA}
-footer{text-align:center;font-size:15px;color:var(--soft);padding:16px}
+.chip{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:9px 16px;min-height:46px;font-weight:700;font-size:17px}
+.chip.on{background:var(--co);border-color:var(--co);color:#fff}
+label{font-weight:800}
+.field{display:flex;flex-direction:column;gap:6px}
+input,textarea,select{font-size:18px;padding:13px 14px;border-radius:14px;border:2px solid var(--ink);background:#fff;width:100%}
+textarea{resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.err{color:#A3200A;font-weight:800}
+.banner{border-radius:16px;padding:12px 14px;font-size:16px;display:flex;gap:10px;align-items:flex-start}
+.banner.info{background:var(--sun2)}
+.banner.warn{background:#FFD9CC}
+.banner.ok{background:#CFEFEA}
+.members{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mem{background:#fff;border:0;border-radius:20px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.av{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:700 27px 'Fredoka',sans-serif;flex:none}
+.msgs{display:flex;flex-direction:column;gap:10px}
+.bub{max-width:82%;padding:11px 15px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub.me{align-self:flex-end;background:var(--co);color:#fff;border-bottom-right-radius:6px}
+.bub.them{background:#fff;border-bottom-left-radius:6px}
+.who{font-size:14px;font-weight:800;color:var(--te);padding-left:6px}
+.meta{font-size:13px;color:var(--soft);display:flex;gap:10px;align-items:center}
+.meta.r{justify-content:flex-end}
+.meta button{background:none;border:0;color:var(--co2);font-weight:800;font-size:13px;padding:4px;min-height:32px}
+.composer{position:sticky;bottom:84px;display:flex;gap:10px;align-items:center;background:var(--bg);padding-top:8px}
+.composer input{border-radius:999px}
+.send{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:var(--co);display:grid;place-items:center}
+nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:800;color:#6B5A50;min-height:72px;padding:6px 2px}
+nav button.on{color:var(--co)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:16px;z-index:20;max-width:min(92vw,480px);text-align:center}
+.modal{position:fixed;inset:0;background:rgba(43,27,18,.55);display:grid;place-items:center;z-index:30;padding:20px}
+.modal .card{max-width:420px;width:100%}
+.center{min-height:70dvh;display:flex;flex-direction:column;justify-content:center;gap:20px}
+.welcome{background:var(--sun);border-radius:26px;padding:24px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+@media (prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{opacity:0;transform:translate(-50%,10px)}}}
 </style>
 </head>
 <body>
-<div id="app">
-<header><span class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D9431E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h13v4a6 6 0 01-6 6h-1a6 6 0 01-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 010 5H16"/></svg></span>Talents &amp; Thé</header>
-<main id="main"><p>Chargement…</p></main>
-<footer>Page en lecture seule · mise à jour par l'organisateur</footer>
-</div>
+<div id="app"><main><div class="center"><div class="welcome"><h1 style="font-size:36px">Talents &amp; Thé</h1><p style="font-weight:700">Chargement…</p></div></div></main></div>
+<div id="toast" class="toast" hidden></div>
+<div id="modal" class="modal" hidden></div>
 <script>
-/* ====== DONNÉES : modifier ici pour mettre à jour le programme ====== */
-const PLACES = 10;
-const ORGANISATEUR = 'Mamoudou';
-const ATELIERS = [
-  {theme:'Musique', title:'Karaoké des années 80', date:'2026-12-16', debut:'14:00', fin:'18:00', anime:'Mamoudou',
-   description:"On chante les grands tubes des années 80, paroles à l'écran. Aucune expérience nécessaire, juste l'envie de s'amuser !",
-   materiel:'', apporter:['Gâteau ou biscuits','Thé et tisanes','Boissons fraîches']},
-  {theme:'Tricot / crochet', title:'Tricot et crochet pour débutants', date:'2026-12-23', debut:'14:00', fin:'17:00', anime:'À confirmer',
-   description:'On apprend les points de base, à son rythme.',
-   materiel:'Apportez une pelote de laine si vous en avez.', apporter:['Gâteau ou biscuits','Thé et tisanes']}
-];
-const INVITES = ['Aïda','Barbara','Bruce','Jackie','Jacqueline','Maria','Nathalie','Noëlle','Paula','Sylvie','Zara'];
-/* ==================================================================== */
-
+{
+/* Version de test : tout fonctionne, les données restent sur l'appareil de chaque personne (pas de partage entre membres). */
+const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-const THEMES = {'Musique':['#FFC531','#2B1B12'],'Tricot / crochet':['#0B7A70','#fff'],'Peinture':['#6B3FA8','#fff'],'Dessin':['#1F5FBF','#fff'],'Gym douce':['#D9431E','#fff'],'Cuisine':['#B8285F','#fff']};
-const th = k => THEMES[k] || ['#2B1B12','#FFC531'];
-const pd = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); };
-const fd = s => { const d = pd(s); const j = JOURS[d.getDay()]; return j[0].toUpperCase()+j.slice(1)+' '+d.getDate()+' '+MOIS[d.getMonth()]; };
-const fh = h => { const [a,b] = h.split(':'); return Number(a)+' h'+(b && b!=='00' ? ' '+b : ''); };
-const hours = a => a.debut ? fh(a.debut)+(a.fin ? ' – '+fh(a.fin) : '') : '';
-const t = new Date(), today = t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
-const up = ATELIERS.filter(a => a.date >= today).sort((a,b) => a.date.localeCompare(b.date));
+const MC = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const parseD = s => { const p = String(s || '').split('-').map(Number); return new Date(p[0] || 2000, (p[1] || 1) - 1, p[2] || 1); };
+const capf = s => s.charAt(0).toUpperCase() + s.slice(1);
+const fmtDate = s => { if (!s) return 'Date à fixer'; const d = parseD(s); return capf(JOURS[d.getDay()]) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()]; };
+const fmtH = h => { if (!h) return ''; const [a, b] = h.split(':'); return Number(a) + ' h' + (b && b !== '00' ? ' ' + b : ''); };
+const fmtHours = a => a.debut ? fmtH(a.debut) + (a.fin ? ' – ' + fmtH(a.fin) : '') : '';
+const fmtTime = t => { const d = new Date(t || 0); return JOURS[d.getDay()].slice(0, 3) + '. ' + d.getDate() + ' ' + MC[d.getMonth()] + ' · ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const THEMES = [
+  {k:'Musique', c:'#FFC531', i:'#2B1B12'}, {k:'Tricot / crochet', c:'#0B7A70', i:'#fff'},
+  {k:'Peinture', c:'#6B3FA8', i:'#fff'}, {k:'Dessin', c:'#1F5FBF', i:'#fff'},
+  {k:'Gym douce', c:'#D9431E', i:'#fff'}, {k:'Cuisine', c:'#B8285F', i:'#fff'},
+  {k:'Autre', c:'#2B1B12', i:'#FFC531'}
+];
+const themeOf = k => THEMES.find(t => t.k === k) || THEMES[6];
+const AVC = [['#FFC531','#2B1B12'],['#0B7A70','#fff'],['#D9431E','#fff'],['#6B3FA8','#fff'],['#1F5FBF','#fff'],['#B8285F','#fff']];
+const avc = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AVC[h % AVC.length]; };
+const initial = n => (String(n || '?').trim().charAt(0) || '?').toUpperCase();
+const ic = (d, s = 24, c = 'currentColor', w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const P = {
+  cup: '<path d="M4 10h13v4a6 6 0 01-6 6h-1a6 6 0 01-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 010 5H16"/>',
+  home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.6 3.5 6"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+  star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  cake: '<path d="M3 20h18M5 20v-6h14v6M8 14v-3h8v3M12 11V8"/>',
+  send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>'
+};
 
-function detail(a){
-  let h = '';
-  if (a.description) h += `<p>${esc(a.description)}</p>`;
-  if (a.materiel) h += `<p><b>Matériel :</b> ${esc(a.materiel)}</p>`;
-  if (a.apporter && a.apporter.length) h += `<p style="font-weight:800;margin-top:4px">Qui apporte quoi ?</p>` + a.apporter.map(x => `<div class="item">🍰 ${esc(x)}</div>`).join('');
+/* ---------- données de départ (programme réel, sans adresse ni donnée personnelle) ---------- */
+const SEED = () => ({
+  config: {places: 10},
+  membres: [{id: 'hote', name: 'Mamoudou', talent: 'Organisateur · informatique', status: 'actif'}],
+  invites: ['Aïda','Barbara','Bruce','Jackie','Jacqueline','Maria','Nathalie','Noëlle','Paula','Sylvie','Zara'].map((n, i) => ({id: 'v' + i, name: n, claimedBy: ''})),
+  ateliers: [
+    {id: 'karaoke-80', theme: 'Musique', title: 'Karaoké des années 80', date: '2026-12-16', debut: '14:00', fin: '18:00', hostName: 'Mamoudou', createdBy: 'hote', status: 'valide', description: "On chante les grands tubes des années 80, paroles à l'écran. Aucune expérience nécessaire, juste l'envie de s'amuser !", materiel: ''},
+    {id: 'tricot-crochet', theme: 'Tricot / crochet', title: 'Tricot et crochet pour débutants', date: '2026-12-23', debut: '14:00', fin: '17:00', hostName: 'À confirmer', createdBy: 'hote', status: 'valide', description: 'On apprend les points de base, à son rythme.', materiel: 'Apportez une pelote de laine si vous en avez.'}
+  ],
+  inscriptions: [],
+  apports: [
+    {id: 'k1', atelierId: 'karaoke-80', what: 'Gâteau ou biscuits', whoKey: '', whoName: '', at: 1},
+    {id: 'k2', atelierId: 'karaoke-80', what: 'Thé et tisanes', whoKey: '', whoName: '', at: 2},
+    {id: 'k3', atelierId: 'karaoke-80', what: 'Boissons fraîches', whoKey: '', whoName: '', at: 3},
+    {id: 't1', atelierId: 'tricot-crochet', what: 'Gâteau ou biscuits', whoKey: '', whoName: '', at: 1},
+    {id: 't2', atelierId: 'tricot-crochet', what: 'Thé et tisanes', whoKey: '', whoName: '', at: 2}
+  ],
+  messages: [{id: 'm0', key: 'hote', name: 'Mamoudou', text: 'Bienvenue dans Talents & Thé ! Ceci est une version de test : essayez tous les boutons.', at: Date.now()}]
+});
+const STORE = 'tt-test-v1';
+let S = null, myKey = null;
+const st = {screen: 'home', atelierId: null, form: null, formErr: '', draft: '', memberId: null, newItem: '', join: {name: '', talent: '', inviteId: '', free: false}, prof: null, history: []};
+
+const lid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+const api = {
+  add: (c, d) => { const id = lid(); S[c] = S[c].concat([Object.assign({id}, d)]); return {id}; },
+  set: (c, id, d) => { S[c] = S[c].filter(x => x.id !== id).concat([Object.assign({id}, d)]); },
+  upd: (c, id, d) => { S[c] = S[c].map(x => x.id === id ? Object.assign({}, x, d) : x); },
+  del: (c, id) => { S[c] = S[c].filter(x => x.id !== id); }
+};
+function write(fn) { const r = fn(api); save(); render(); return r === undefined ? true : r; }
+
+/* ---------- helpers ---------- */
+const me = () => S.membres.find(m => m.id === myKey) || null;
+const memberName = (id, fallback) => { const m = S.membres.find(x => x.id === id); return (m && m.name) || fallback || 'Un membre'; };
+const places = () => Number(S.config.places) > 0 ? Number(S.config.places) : 10;
+const inscrits = id => S.inscriptions.filter(i => i.atelierId === id).sort((a, b) => (a.at || 0) - (b.at || 0));
+const myInscription = id => S.inscriptions.find(i => i.atelierId === id && i.key === myKey);
+const apportsOf = id => S.apports.filter(a => a.atelierId === id).sort((a, b) => (a.at || 0) - (b.at || 0));
+const visibleAteliers = () => S.ateliers.slice().sort((a, b) => ((a.date || '9') + (a.debut || '')).localeCompare((b.date || '9') + (b.debut || '')));
+const upcoming = () => visibleAteliers().filter(a => !a.date || a.date >= todayStr());
+const past = () => visibleAteliers().filter(a => a.date && a.date < todayStr()).reverse();
+const canManage = a => a && a.createdBy === myKey;
+const activeMembers = () => S.membres.filter(m => m.status === 'actif').sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr'));
+const openInvites = () => S.invites.filter(i => !i.claimedBy || !S.membres.some(m => m.id === i.claimedBy)).sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr'));
+
+let toastT = null;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3800); }
+let modalYes = null;
+function ask(title, text, yesLabel, fn) {
+  modalYes = fn;
+  const m = $('#modal');
+  m.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt">${esc(title)}</h3><p>${esc(text)}</p><div class="two"><button class="btn ghost" data-a="modalNo">Annuler</button><button class="btn" data-a="modalYes">${esc(yesLabel)}</button></div></div>`;
+  m.hidden = false; m.querySelector('[data-a=modalYes]').focus();
+}
+function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; modalYes = null; }
+function go(screen, extra) {
+  st.history.push({screen: st.screen, atelierId: st.atelierId, memberId: st.memberId});
+  if (st.history.length > 30) st.history.shift();
+  Object.assign(st, {screen, formErr: ''}, extra || {});
+  render(); window.scrollTo(0, 0);
+}
+function back() { const h = st.history.pop(); if (h) Object.assign(st, h, {formErr: ''}); else st.screen = 'home'; render(); window.scrollTo(0, 0); }
+
+/* ---------- écrans ---------- */
+function banners() {
+  return `<div class="banner info">${ic(P.lock, 22)}<span><b>Version de test.</b> Tout fonctionne, mais vos actions restent sur votre téléphone : les autres membres ne les voient pas encore.</span></div>`;
+}
+function atelierCard(a) {
+  const t = themeOf(a.theme), d = parseD(a.date), n = inscrits(a.id).length;
+  return `<button class="ev" data-a="open" data-id="${esc(a.id)}">
+    <div class="date" style="background:${t.c};color:${t.i}"><small>${a.date ? JOURS[d.getDay()].slice(0, 3).toUpperCase() : '?'}</small><b>${a.date ? d.getDate() : '–'}</b></div>
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <span style="font-size:14px;font-weight:800;color:var(--co2)">${esc(a.theme || 'Atelier')}</span>
+      <span style="font-size:19px;font-weight:800;line-height:1.2">${esc(a.title)}</span>
+      <span style="font-size:16px" class="muted">${esc(fmtDate(a.date))} · avec ${esc(a.hostName || 'à confirmer')} · ${Math.max(places() - n, 0)} place(s) libre(s)</span>
+    </div></button>`;
+}
+function screenHome() {
+  const next = upcoming()[0], m = me();
+  let h = `<h2>Bonjour ${esc(m ? m.name : '')} !</h2>`;
+  if (next) {
+    const t = themeOf(next.theme), n = inscrits(next.id).length, mine = myInscription(next.id), free = apportsOf(next.id).filter(x => !x.whoKey).length;
+    h += `<div class="hero">
+      <p style="font-weight:800;font-size:16px">Le prochain atelier</p>
+      <span class="tag" style="background:${t.c === '#FFC531' ? '#2B1B12' : t.c};color:${t.c === '#FFC531' ? '#FFC531' : t.i}">${esc(next.theme || 'Atelier')}</span>
+      <h3 style="font-size:30px">${esc(next.title)}</h3>
+      <p style="font-weight:700">${esc(fmtDate(next.date))}${next.debut ? ' · ' + esc(fmtHours(next)) : ''}</p>
+      <p>Animé par <b>${esc(next.hostName || 'à confirmer')}</b></p>
+      <div class="row" style="background:var(--bg);border-radius:14px;padding:10px 14px;font-weight:800">${ic(P.users, 22, '#D9431E')}<span>${Math.max(places() - n, 0)} place(s) libre(s) sur ${places()}</span></div>
+      ${mine ? `<button class="btn te" data-a="open" data-id="${esc(next.id)}">Ma place est réservée · voir le détail</button>` : `<button class="btn" data-a="open" data-id="${esc(next.id)}">Je réserve ma place</button>`}
+    </div>
+    <div class="grid2">
+      <button class="tile" style="background:var(--te)" data-a="open" data-id="${esc(next.id)}" data-scroll="apports">${ic(P.cake, 30, '#fff')}<b>Qui apporte quoi ?</b><span>${free ? free + ' chose(s) à apporter encore' : 'Tout est prévu !'}</span></button>
+      <button class="tile" style="background:var(--vi)" data-a="nav" data-s="propose">${ic(P.star, 30, '#fff')}<b>Proposer mon talent</b><span>Animez un prochain atelier</span></button>
+    </div>`;
+  } else {
+    h += `<div class="hero"><h3>Aucun atelier n'est encore prévu</h3><p>Chaque membre a un talent : proposez le premier atelier !</p><button class="btn" data-a="nav" data-s="propose">Proposer un atelier</button></div>`;
+  }
+  const others = upcoming().filter(a => !next || a.id !== next.id).slice(0, 3);
+  if (others.length) h += `<h3>Ensuite</h3>` + others.map(atelierCard).join('') + `<button class="btn ghost" data-a="nav" data-s="agenda">Voir tout l'agenda</button>`;
   return h;
 }
-let h = `<h2>Bonjour et bienvenue !</h2><p class="muted">Chaque semaine, un membre partage son talent, autour d'un thé. C'est gratuit : chacun apporte un petit quelque chose, à tour de rôle.</p>`;
-if (up.length) {
-  const n = up[0], c = th(n.theme);
-  h += `<div class="hero"><p style="font-weight:800;font-size:16px">Le prochain atelier</p>
-    <span class="tag" style="background:${c[0]==='#FFC531'?'#2B1B12':c[0]};color:${c[0]==='#FFC531'?'#FFC531':c[1]}">${esc(n.theme)}</span>
-    <h3 style="font-size:30px">${esc(n.title)}</h3>
-    <p style="font-weight:700">${esc(fd(n.date))} · ${esc(hours(n))}</p>
-    <p>Animé par <b>${esc(n.anime)}</b> · ${PLACES} places</p>
-    <div class="card" style="gap:8px">${detail(n)}</div></div>`;
-  if (up.length > 1) h += `<h3>Ensuite</h3>` + up.slice(1).map(a => { const c = th(a.theme), d = pd(a.date); return `<div class="ev"><div class="date" style="background:${c[0]};color:${c[1]}"><small>${JOURS[d.getDay()].slice(0,3).toUpperCase()}</small><b>${d.getDate()}</b></div><div style="display:flex;flex-direction:column;gap:6px;flex:1"><span style="font-size:14px;font-weight:800;color:var(--co2)">${esc(a.theme)}</span><b style="font-size:19px;line-height:1.2">${esc(a.title)}</b><span class="muted" style="font-size:16px">${esc(fd(a.date))} · ${esc(hours(a))} · avec ${esc(a.anime)}</span>${detail(a)}</div></div>`; }).join('');
-} else {
-  h += `<div class="hero"><h3>Pas d'atelier prévu pour l'instant</h3><p>Le prochain programme arrive bientôt !</p></div>`;
+function screenAgenda() {
+  const up = upcoming(), ps = past();
+  let h = `<h2>Agenda des ateliers</h2><p class="muted">Un atelier par semaine, ${places()} places maximum.</p>`;
+  h += up.length ? up.map(atelierCard).join('') : `<div class="card"><p>Aucun atelier à venir pour l'instant.</p><button class="btn" data-a="nav" data-s="propose">Proposer un atelier</button></div>`;
+  if (ps.length) h += `<details class="card"><summary style="font-weight:800;cursor:pointer;min-height:32px">Ateliers passés (${ps.length})</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">${ps.map(atelierCard).join('')}</div></details>`;
+  return h;
 }
-h += `<div class="banner ok"><span>🙋 <b>Pour réserver votre place</b> ou proposer un atelier, prévenez directement ${esc(ORGANISATEUR)}.</span></div>`;
-h += `<div class="banner info"><span>🔒 Pour votre sécurité, l'adresse n'est pas publiée ici : ${esc(ORGANISATEUR)} la communique aux personnes inscrites.</span></div>`;
-h += `<div class="card"><h3>Les invités du cercle</h3><div class="chips">${INVITES.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div><p class="muted" style="font-size:16px">Organisé et accueilli par ${esc(ORGANISATEUR)}.</p></div>`;
-document.getElementById('main').innerHTML = h;
+function screenAtelier() {
+  const a = S.ateliers.find(x => x.id === st.atelierId);
+  if (!a) return `<button class="link" data-a="back">${ic(P.back, 20)}Retour</button><div class="card"><p>Cet atelier n'existe plus.</p></div>`;
+  const t = themeOf(a.theme), list = inscrits(a.id), n = list.length, cap = places(), mine = myInscription(a.id), isPast = a.date && a.date < todayStr();
+  let seats = '';
+  for (let i = 0; i < cap; i++) {
+    const s = list[i];
+    if (s) seats += `<button class="seat ${s.key === myKey ? 'mine' : 'taken'}" data-a="seatInfo" data-id="${esc(s.id)}" aria-label="Place prise par ${esc(memberName(s.key, s.name))}">${s.key === myKey ? 'Moi' : esc(initial(memberName(s.key, s.name)))}</button>`;
+    else seats += `<button class="seat" data-a="reserve" data-id="${esc(a.id)}" aria-label="Place libre, réserver">${i === n ? ic(P.plus, 22, '#8A7464') : ''}</button>`;
+  }
+  const names = list.map(s => esc(memberName(s.key, s.name))).join(', ');
+  let h = `<button class="link" data-a="back">${ic(P.back, 20)}Retour</button>
+    <span class="tag" style="background:${t.c};color:${t.i}">${esc(a.theme || 'Atelier')}</span>
+    <h2>${esc(a.title)}</h2>
+    <p style="font-weight:700">${esc(fmtDate(a.date))}${a.debut ? ' · ' + esc(fmtHours(a)) : ''} · avec ${esc(a.hostName || 'à confirmer')}</p>`;
+  if (a.description) h += `<p style="white-space:pre-wrap">${esc(a.description)}</p>`;
+  if (a.materiel) h += `<div class="card" style="gap:4px"><b>Matériel</b><p style="white-space:pre-wrap">${esc(a.materiel)}</p></div>`;
+  h += `<div class="card"><b>${Math.max(cap - n, 0)} place(s) libre(s) sur ${cap}</b><div class="seats">${seats}</div>${n ? `<p class="muted" style="font-size:16px">Inscrits : ${names}</p>` : '<p class="muted" style="font-size:16px">Touchez une place libre pour réserver.</p>'}</div>`;
+  if (mine) h += `<div class="banner ok" style="flex-direction:column;gap:4px"><b>Votre place est réservée !</b><span>Mamoudou vous communiquera l'adresse directement.</span></div>`;
+  else h += `<div class="banner info">${ic(P.lock, 22)}<span>Pour votre sécurité, l'adresse n'est jamais affichée ici : Mamoudou la donne aux inscrits.</span></div>`;
+  if (isPast) h += `<p class="muted">Cet atelier est terminé.</p>`;
+  else if (mine) h += `<button class="btn ghost" data-a="unreserve" data-id="${esc(a.id)}">Libérer ma place</button>`;
+  else if (n >= cap) h += `<button class="btn" disabled>Complet</button>`;
+  else h += `<button class="btn" data-a="reserve" data-id="${esc(a.id)}">Réserver ma place</button>`;
+  const items = apportsOf(a.id);
+  h += `<h3 id="apports" style="margin-top:8px">Qui apporte quoi ?</h3><p class="muted" style="font-size:16px">C'est gratuit : chacun apporte un petit quelque chose, à tour de rôle.</p>`;
+  h += items.map(it => {
+    const mineIt = it.whoKey === myKey;
+    const who = it.whoKey ? 'Apporté par ' + (mineIt ? 'vous' : memberName(it.whoKey, it.whoName)) : 'Personne pour le moment';
+    return `<div class="item"><div class="av" style="width:46px;height:46px;font-size:20px;background:${it.whoKey ? '#CFEFEA' : 'var(--sun2)'}">${ic(P.cake, 24, '#2B1B12')}</div>
+      <div class="grow"><b>${esc(it.what)}</b><span class="muted" style="font-size:16px">${esc(who)}</span></div>
+      ${!it.whoKey ? `<button class="btn small" data-a="claim" data-id="${esc(it.id)}">Je m'en charge</button>` : mineIt ? `<button class="btn small ghost" data-a="unclaim" data-id="${esc(it.id)}">Annuler</button>` : ''}
+      ${canManage(a) ? `<button class="link" style="padding:8px" data-a="delItem" data-id="${esc(it.id)}" aria-label="Supprimer ${esc(it.what)}">${ic(P.x, 20)}</button>` : ''}
+    </div>`;
+  }).join('') || '<p class="muted">Rien pour le moment.</p>';
+  h += `<div class="row"><label for="newItem" style="position:absolute;left:-9999px">Ajouter une chose à apporter</label><input id="newItem" data-k="newItem" value="${esc(st.newItem)}" placeholder="Ajouter (ex. fruits, gobelets…)" maxlength="60"><button class="btn small" data-a="addItem" data-id="${esc(a.id)}">Ajouter</button></div>`;
+  if (canManage(a)) h += `<div class="card"><b>Gérer cet atelier</b><div class="two"><button class="btn sun" data-a="edit" data-id="${esc(a.id)}">Modifier</button><button class="btn ghost" data-a="delAtelier" data-id="${esc(a.id)}">Supprimer</button></div></div>`;
+  return h;
+}
+function blankForm() { return {id: null, theme: 'Musique', title: '', date: '', debut: '14:00', fin: '18:00', description: '', materiel: ''}; }
+function screenPropose() {
+  if (!st.form) st.form = blankForm();
+  const f = st.form, editing = !!f.id;
+  let h = editing ? `<button class="link" data-a="back">${ic(P.back, 20)}Retour</button><h2>Modifier l'atelier</h2>` : `<h2>Proposer un atelier</h2><p class="muted">Partagez votre talent avec le groupe.</p>`;
+  h += `<form id="pform" style="display:flex;flex-direction:column;gap:16px" novalidate>
+  <div class="field"><span style="font-weight:800">Thème</span><div class="chips">${THEMES.map(t => `<button type="button" class="chip ${f.theme === t.k ? 'on' : ''}" data-a="theme" data-v="${esc(t.k)}" aria-pressed="${f.theme === t.k}">${esc(t.k)}</button>`).join('')}</div></div>
+  <div class="field"><label for="f-title">Titre de l'atelier</label><input id="f-title" data-f="title" value="${esc(f.title)}" maxlength="80" placeholder="Ex. Initiation à l'aquarelle"></div>
+  <div class="field"><label for="f-date">Date</label><input id="f-date" type="date" data-f="date" value="${esc(f.date)}" min="${todayStr()}"></div>
+  <div class="two"><div class="field"><label for="f-debut">Début</label><input id="f-debut" type="time" data-f="debut" value="${esc(f.debut)}"></div><div class="field"><label for="f-fin">Fin</label><input id="f-fin" type="time" data-f="fin" value="${esc(f.fin)}"></div></div>
+  <div class="field"><label for="f-desc">Ce qu'on va faire</label><textarea id="f-desc" data-f="description" rows="3" maxlength="600" placeholder="Ex. On chante les tubes des années 80, paroles à l'écran.">${esc(f.description)}</textarea></div>
+  <div class="field"><label for="f-mat">Matériel à prévoir</label><textarea id="f-mat" data-f="materiel" rows="2" maxlength="300" placeholder="Ex. Je fournis les pinceaux, apportez un tablier.">${esc(f.materiel)}</textarea></div>
+  ${st.formErr ? `<p class="err" role="alert">${esc(st.formErr)}</p>` : ''}
+  <button class="btn" type="button" data-a="submit">${editing ? 'Enregistrer les modifications' : 'Publier mon atelier'}</button>
+  </form>`;
+  return h;
+}
+function screenMembers() {
+  const list = activeMembers();
+  let h = `<h2>Nos membres et leurs talents</h2><p class="muted">${places()} places par atelier, en plus de l'hôte.</p>`;
+  h += `<div class="members">${list.map(m => { const c = avc(m.id); return `<button class="mem" data-a="member" data-id="${esc(m.id)}"><div class="av" style="background:${c[0]};color:${c[1]}">${esc(initial(m.name))}</div><b style="font-size:19px">${esc(m.name)}${m.id === myKey ? ' (vous)' : ''}</b><span class="muted" style="font-size:15px;line-height:1.3">${esc(m.talent || 'Talent à découvrir')}</span></button>`; }).join('')}</div>`;
+  const oi = openInvites();
+  if (oi.length) h += `<div class="card" style="gap:8px"><b>Invités, pas encore inscrits (${oi.length})</b><div class="chips">${oi.map(i => `<span class="chip" style="border-style:dashed">${esc(i.name)}</span>`).join('')}</div></div>`;
+  return h;
+}
+function screenMember() {
+  const m = S.membres.find(x => x.id === st.memberId);
+  let h = `<button class="link" data-a="back">${ic(P.back, 20)}Retour</button>`;
+  if (!m) return h + `<div class="card"><p>Ce profil n'existe plus.</p></div>`;
+  const c = avc(m.id), self = m.id === myKey;
+  h += `<div class="card" style="align-items:center;text-align:center"><div class="av" style="width:90px;height:90px;font-size:40px;background:${c[0]};color:${c[1]}">${esc(initial(m.name))}</div><h2>${esc(m.name)}</h2><p>${esc(m.talent || 'Talent à découvrir')}</p></div>`;
+  const hosted = S.ateliers.filter(a => a.createdBy === m.id);
+  if (hosted.length) h += `<h3>Ateliers animés</h3>` + hosted.map(atelierCard).join('');
+  if (self) {
+    if (!st.prof) st.prof = {name: m.name || '', talent: m.talent || ''};
+    h += `<form id="profform" class="card" novalidate><b>Modifier mon profil</b>
+      <div class="field"><label for="p-name">Prénom</label><input id="p-name" data-p="name" value="${esc(st.prof.name)}" maxlength="30"></div>
+      <div class="field"><label for="p-tal">Mon talent</label><input id="p-tal" data-p="talent" value="${esc(st.prof.talent)}" maxlength="60" placeholder="Ex. Tricot, chant, peinture…"></div>
+      ${st.formErr ? `<p class="err" role="alert">${esc(st.formErr)}</p>` : ''}
+      <button class="btn" type="button" data-a="submit">Enregistrer</button></form>
+      <button class="btn ghost" data-a="reset">Recommencer le test à zéro</button>`;
+  }
+  return h;
+}
+function msgHtml() {
+  const list = S.messages.slice().sort((a, b) => (a.at || 0) - (b.at || 0));
+  if (!list.length) return '<p class="muted">Aucun message pour l\'instant. Dites bonjour !</p>';
+  return list.map(m => {
+    const mine = m.key === myKey, del = mine ? `<button data-a="delMsg" data-id="${esc(m.id)}">Supprimer</button>` : '';
+    if (mine) return `<div class="bub me">${esc(m.text)}</div><div class="meta r">${esc(fmtTime(m.at))}${del}</div>`;
+    return `<div style="display:flex;flex-direction:column;gap:2px;align-self:flex-start;max-width:82%"><span class="who">${esc(memberName(m.key, m.name))}</span><div class="bub them" style="max-width:100%">${esc(m.text)}</div><div class="meta">${esc(fmtTime(m.at))}</div></div>`;
+  }).join('');
+}
+function screenChat() {
+  return `<h2>Discussion du groupe</h2><div class="msgs" id="msgs">${msgHtml()}</div>
+  <form id="chatform" class="composer" novalidate><label for="draft" style="position:absolute;left:-9999px">Votre message</label><input id="draft" data-k="draft" value="${esc(st.draft)}" placeholder="Écrire un message…" maxlength="1000" autocomplete="off"><button class="send" type="button" data-a="submit" aria-label="Envoyer">${ic(P.send, 24, '#fff', 2.2)}</button></form>`;
+}
+function screenJoin() {
+  const oi = openInvites();
+  return `<div class="center"><div class="welcome">
+    <div class="logo" style="width:92px;height:92px;background:var(--co)">${ic(P.cup, 50, '#FFF6E9', 1.8)}</div>
+    <h1 style="font-size:38px">Talents &amp; Thé</h1>
+    <p style="font-weight:700;font-size:20px">Chaque semaine, un membre partage son talent, autour d'un thé.</p></div>
+    <form id="joinform" class="card" novalidate><h3>Présentez-vous</h3><p class="muted" style="font-size:16px">Une seule fois. Ensuite, l'accueil, l'agenda, les membres et les messages apparaissent en bas de l'écran.</p>
+    ${oi.length && !st.join.free ? `<div class="field"><span style="font-weight:800">Touchez votre prénom</span><div class="chips">${oi.map(i => `<button type="button" class="chip ${st.join.inviteId === i.id ? 'on' : ''}" data-a="pickInvite" data-id="${esc(i.id)}" aria-pressed="${st.join.inviteId === i.id}">${esc(i.name)}</button>`).join('')}</div><button type="button" class="link" data-a="notListed">Mon prénom n'est pas dans la liste</button></div>` : `<div class="field"><label for="j-name">Votre prénom</label><input id="j-name" data-j="name" value="${esc(st.join.name)}" maxlength="30" autocomplete="given-name"></div>${oi.length ? '<button type="button" class="link" data-a="backToList">Revenir à la liste des invités</button>' : ''}`}
+    <div class="field"><label for="j-tal">Votre talent (ce que vous aimeriez partager)</label><input id="j-tal" data-j="talent" value="${esc(st.join.talent)}" maxlength="60" placeholder="Ex. tricot, chant, pâtisserie…"></div>
+    ${st.formErr ? `<p class="err" role="alert">${esc(st.formErr)}</p>` : ''}
+    <button class="btn" type="button" data-a="submit">Entrer dans l'appli</button>
+    </form>${banners()}</div>`;
+}
+function header() {
+  const m = me(), c = avc(myKey || 'x');
+  return `<header><button class="brand" data-a="nav" data-s="home" aria-label="Accueil Talents et Thé"><span class="logo">${ic(P.cup, 24, '#D9431E', 2.2)}</span>Talents &amp; Thé</button>
+  <div class="hbtns">${m ? `<button class="round" style="background:${c[0]};color:${c[1]};border:3px solid #fff" data-a="member" data-id="${esc(myKey)}" aria-label="Mon profil">${esc(initial(m.name))}</button>` : ''}</div></header>`;
+}
+function navbar() {
+  const s = st.screen;
+  const b = (k, p, l) => `<button class="${k === s ? 'on' : ''}" data-a="nav" data-s="${k}" ${k === s ? 'aria-current="page"' : ''}>${ic(p, 28)}${l}</button>`;
+  return `<nav>${b('home', P.home, 'Accueil')}${b('agenda', P.cal, 'Agenda')}${b('propose', P.plus, 'Proposer')}${b('members', P.users, 'Membres')}${b('chat', P.chat, 'Messages')}</nav>`;
+}
+function render() {
+  const app = $('#app');
+  if (!me()) { app.innerHTML = `<main>${screenJoin()}</main>`; return; }
+  const scr = {home: screenHome, agenda: screenAgenda, atelier: screenAtelier, propose: screenPropose, members: screenMembers, member: screenMember, chat: screenChat}[st.screen] || screenHome;
+  app.innerHTML = header() + `<main>${banners()}${scr()}</main>` + navbar();
+  if (st.screen === 'chat') requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
+}
+
+/* ---------- actions ---------- */
+const A = {
+  nav: el => { const s = el.dataset.s; if (s === 'propose') st.form = null; go(s); },
+  back: () => back(),
+  open: el => { st.newItem = ''; go('atelier', {atelierId: el.dataset.id}); if (el.dataset.scroll) requestAnimationFrame(() => { const t = document.getElementById(el.dataset.scroll); if (t) t.scrollIntoView({block: 'start'}); }); },
+  member: el => { st.prof = null; go('member', {memberId: el.dataset.id}); },
+  theme: el => { st.form.theme = el.dataset.v; render(); },
+  seatInfo: el => { const s = S.inscriptions.find(x => x.id === el.dataset.id); if (s) toast(s.key === myKey ? 'C\'est votre place.' : 'Place de ' + memberName(s.key, s.name)); },
+  reserve: el => {
+    const a = S.ateliers.find(x => x.id === el.dataset.id); if (!a) return;
+    if (a.date && a.date < todayStr()) { toast('Cet atelier est terminé.'); return; }
+    if (myInscription(a.id)) { toast('Vous avez déjà votre place.'); return; }
+    if (inscrits(a.id).length >= places()) { toast('Désolé, c\'est complet.'); return; }
+    write(x => { x.add('inscriptions', {atelierId: a.id, key: myKey, name: me().name, at: Date.now()}); }); toast('C\'est noté, votre place est réservée !');
+  },
+  unreserve: el => { const i = myInscription(el.dataset.id); if (!i) return; ask('Libérer votre place ?', 'Quelqu\'un d\'autre pourra la prendre.', 'Libérer', () => { write(x => { x.del('inscriptions', i.id); }); toast('Votre place est libérée.'); }); },
+  claim: el => { const it = S.apports.find(x => x.id === el.dataset.id); if (!it || it.whoKey) return; write(x => { x.upd('apports', it.id, {whoKey: myKey, whoName: me().name}); }); toast('Merci ! C\'est noté.'); },
+  unclaim: el => { const it = S.apports.find(x => x.id === el.dataset.id); if (!it || it.whoKey !== myKey) return; write(x => { x.upd('apports', it.id, {whoKey: '', whoName: ''}); }); },
+  addItem: el => { const what = (st.newItem || '').trim(); if (!what) { toast('Écrivez d\'abord ce qu\'il faut apporter.'); return; } st.newItem = ''; write(x => { x.add('apports', {atelierId: el.dataset.id, what, whoKey: '', whoName: '', at: Date.now()}); }); },
+  delItem: el => { const it = S.apports.find(x => x.id === el.dataset.id); if (!it) return; ask('Retirer « ' + it.what + ' » ?', 'Cette ligne disparaîtra de la liste.', 'Retirer', () => write(x => { x.del('apports', it.id); })); },
+  edit: el => { const a = S.ateliers.find(x => x.id === el.dataset.id); if (!a) return; st.form = {id: a.id, theme: a.theme || 'Autre', title: a.title || '', date: a.date || '', debut: a.debut || '', fin: a.fin || '', description: a.description || '', materiel: a.materiel || ''}; go('propose'); },
+  delAtelier: el => {
+    const a = S.ateliers.find(x => x.id === el.dataset.id); if (!a) return;
+    ask('Supprimer cet atelier ?', 'Les inscriptions et la liste « qui apporte quoi » seront supprimées aussi.', 'Supprimer', () => {
+      write(x => { inscrits(a.id).forEach(i => x.del('inscriptions', i.id)); apportsOf(a.id).forEach(it => x.del('apports', it.id)); x.del('ateliers', a.id); });
+      toast('Atelier supprimé.'); st.history = []; st.screen = 'agenda'; render();
+    });
+  },
+  delMsg: el => ask('Supprimer ce message ?', 'Il disparaîtra.', 'Supprimer', () => write(x => { x.del('messages', el.dataset.id); })),
+  pickInvite: el => { st.join.inviteId = el.dataset.id; st.formErr = ''; render(); },
+  notListed: () => { st.join.free = true; st.join.inviteId = ''; render(); },
+  backToList: () => { st.join.free = false; render(); },
+  reset: () => ask('Recommencer le test ?', 'Tout ce que vous avez fait sur ce téléphone sera effacé.', 'Recommencer', () => { try { localStorage.removeItem(STORE); } catch (e) {} S = SEED(); st.screen = 'home'; st.history = []; render(); }),
+  submit: el => { const fm = el.closest('form'); const fn = fm && F[fm.id]; if (fn) fn(); },
+  modalNo: () => closeModal(),
+  modalYes: () => { const f = modalYes; closeModal(); if (f) f(); }
+};
+const F = {
+  joinform: () => {
+    const inv = !st.join.free && st.join.inviteId ? S.invites.find(i => i.id === st.join.inviteId) : null;
+    const name = inv ? inv.name : st.join.name.trim(), talent = st.join.talent.trim();
+    if (!name) { st.formErr = openInvites().length && !st.join.free ? 'Touchez votre prénom dans la liste.' : 'Indiquez votre prénom.'; render(); return; }
+    write(x => { x.set('membres', myKey, {name, talent, status: 'actif', joinedAt: Date.now()}); if (inv) x.upd('invites', inv.id, {claimedBy: myKey}); });
+    st.formErr = ''; st.screen = 'home'; render(); toast('Bienvenue, ' + name + ' !');
+  },
+  pform: () => {
+    const f = st.form, title = f.title.trim();
+    if (!title) { st.formErr = 'Donnez un titre à votre atelier.'; render(); return; }
+    if (!f.date) { st.formErr = 'Choisissez une date.'; render(); return; }
+    if (!f.id && f.date < todayStr()) { st.formErr = 'Choisissez une date à venir.'; render(); return; }
+    if (f.debut && f.fin && f.fin <= f.debut) { st.formErr = 'L\'heure de fin doit être après le début.'; render(); return; }
+    const data = {theme: f.theme, title, date: f.date, debut: f.debut, fin: f.fin, description: f.description.trim(), materiel: f.materiel.trim()};
+    if (f.id) { write(x => { x.upd('ateliers', f.id, data); }); toast('Modifications enregistrées.'); st.form = null; back(); return; }
+    Object.assign(data, {hostName: me().name, createdBy: myKey, status: 'valide', at: Date.now()});
+    let newId = null;
+    write(x => { newId = x.add('ateliers', data).id; ['Gâteau ou biscuits', 'Thé et tisanes', 'Boissons fraîches'].forEach((what, i) => x.add('apports', {atelierId: newId, what, whoKey: '', whoName: '', at: Date.now() + i})); });
+    st.form = null; toast('Votre atelier est dans l\'agenda !'); st.history = []; go('atelier', {atelierId: newId});
+  },
+  profform: () => {
+    const name = st.prof.name.trim();
+    if (!name) { st.formErr = 'Le prénom ne peut pas être vide.'; render(); return; }
+    write(x => { x.upd('membres', myKey, {name, talent: st.prof.talent.trim()}); }); st.formErr = ''; toast('Profil enregistré.');
+  },
+  chatform: () => {
+    const text = st.draft.trim(); if (!text) return;
+    st.draft = ''; write(x => { x.add('messages', {key: myKey, name: me().name, text, at: Date.now()}); });
+    const inp = $('#draft'); if (inp) inp.focus();
+  }
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el) return; const fn = A[el.dataset.a]; if (!fn) return; e.preventDefault(); fn(el); });
+document.addEventListener('submit', e => { const f = F[e.target.id]; if (f) { e.preventDefault(); f(); } });
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset; if (!d) return;
+  if (d.f && st.form) st.form[d.f] = t.value;
+  else if (d.j) st.join[d.j] = t.value;
+  else if (d.p && st.prof) st.prof[d.p] = t.value;
+  else if (d.k) st[d.k] = t.value;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'newItem') { e.preventDefault(); const b = document.querySelector('[data-a=addItem]'); if (b) A.addItem(b); return; }
+  if (e.key === 'Enter' && e.target.matches && e.target.matches('form input')) { const fm = e.target.closest('form'); if (fm && F[fm.id]) { e.preventDefault(); F[fm.id](); return; } }
+  if (e.key === 'Escape' && !$('#modal').hidden) closeModal();
+});
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+/* ---------- démarrage ---------- */
+try { S = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { S = null; }
+if (!S || !S.ateliers) S = SEED();
+try { myKey = localStorage.getItem('tt-key'); if (!myKey) { myKey = 'moi-' + lid(); localStorage.setItem('tt-key', myKey); } } catch (e) { myKey = 'moi-' + lid(); }
+render();
+}
 </script>
 </body>
 </html>

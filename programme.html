@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Talents &amp; Thé · Programme des ateliers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#FFF6E9;--ink:#2B1B12;--soft:#5A4436;--co:#D9431E;--co2:#B8361A;--sun:#FFC531;--sun2:#FFE6A6;--te:#0B7A70;--vi:#6B3FA8;--line:#F1DCC4}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.5 'Nunito',system-ui,sans-serif}
+#app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:var(--co);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:64px;font:600 23px/1.1 'Fredoka',sans-serif}
+.logo{width:40px;height:40px;border-radius:50%;background:var(--sun);display:grid;place-items:center;flex:none}
+main{flex:1;padding:18px 16px 32px;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:'Fredoka',sans-serif;line-height:1.12;margin:0}
+h2{font-size:28px}h3{font-size:22px}
+p{margin:0}
+.muted{color:var(--soft)}
+.card{background:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.hero{background:var(--sun);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.tag{align-self:flex-start;font-weight:800;font-size:15px;padding:5px 12px;border-radius:999px}
+.ev{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:20px;padding:14px}
+.date{flex:none;width:64px;height:64px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.date small{font-size:13px;font-weight:800}.date b{font:700 27px 'Fredoka',sans-serif}
+.item{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:10px 14px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:17px}
+.banner{border-radius:16px;padding:12px 14px;font-size:17px;display:flex;gap:10px;align-items:flex-start}
+.info{background:var(--sun2)}.ok{background:#CFEFEA}
+footer{text-align:center;font-size:15px;color:var(--soft);padding:16px}
+</style>
+</head>
+<body>
+<div id="app">
+<header><span class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D9431E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h13v4a6 6 0 01-6 6h-1a6 6 0 01-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 010 5H16"/></svg></span>Talents &amp; Thé</header>
+<main id="main"><p>Chargement…</p></main>
+<footer>Page en lecture seule · mise à jour par l'organisateur</footer>
+</div>
+<script>
+/* ====== DONNÉES : modifier ici pour mettre à jour le programme ====== */
+const PLACES = 10;
+const ORGANISATEUR = 'Mamoudou';
+const ATELIERS = [
+  {theme:'Musique', title:'Karaoké des années 80', date:'2026-12-16', debut:'14:00', fin:'18:00', anime:'Mamoudou',
+   description:"On chante les grands tubes des années 80, paroles à l'écran. Aucune expérience nécessaire, juste l'envie de s'amuser !",
+   materiel:'', apporter:['Gâteau ou biscuits','Thé et tisanes','Boissons fraîches']},
+  {theme:'Tricot / crochet', title:'Tricot et crochet pour débutants', date:'2026-12-23', debut:'14:00', fin:'17:00', anime:'À confirmer',
+   description:'On apprend les points de base, à son rythme.',
+   materiel:'Apportez une pelote de laine si vous en avez.', apporter:['Gâteau ou biscuits','Thé et tisanes']}
+];
+const INVITES = ['Aïda','Barbara','Bruce','Jackie','Jacqueline','Maria','Nathalie','Noëlle','Paula','Sylvie','Zara'];
+/* ==================================================================== */
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const THEMES = {'Musique':['#FFC531','#2B1B12'],'Tricot / crochet':['#0B7A70','#fff'],'Peinture':['#6B3FA8','#fff'],'Dessin':['#1F5FBF','#fff'],'Gym douce':['#D9431E','#fff'],'Cuisine':['#B8285F','#fff']};
+const th = k => THEMES[k] || ['#2B1B12','#FFC531'];
+const pd = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); };
+const fd = s => { const d = pd(s); const j = JOURS[d.getDay()]; return j[0].toUpperCase()+j.slice(1)+' '+d.getDate()+' '+MOIS[d.getMonth()]; };
+const fh = h => { const [a,b] = h.split(':'); return Number(a)+' h'+(b && b!=='00' ? ' '+b : ''); };
+const hours = a => a.debut ? fh(a.debut)+(a.fin ? ' – '+fh(a.fin) : '') : '';
+const t = new Date(), today = t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+const up = ATELIERS.filter(a => a.date >= today).sort((a,b) => a.date.localeCompare(b.date));
+
+function detail(a){
+  let h = '';
+  if (a.description) h += `<p>${esc(a.description)}</p>`;
+  if (a.materiel) h += `<p><b>Matériel :</b> ${esc(a.materiel)}</p>`;
+  if (a.apporter && a.apporter.length) h += `<p style="font-weight:800;margin-top:4px">Qui apporte quoi ?</p>` + a.apporter.map(x => `<div class="item">🍰 ${esc(x)}</div>`).join('');
+  return h;
+}
+let h = `<h2>Bonjour et bienvenue !</h2><p class="muted">Chaque semaine, un membre partage son talent, autour d'un thé. C'est gratuit : chacun apporte un petit quelque chose, à tour de rôle.</p>`;
+if (up.length) {
+  const n = up[0], c = th(n.theme);
+  h += `<div class="hero"><p style="font-weight:800;font-size:16px">Le prochain atelier</p>
+    <span class="tag" style="background:${c[0]==='#FFC531'?'#2B1B12':c[0]};color:${c[0]==='#FFC531'?'#FFC531':c[1]}">${esc(n.theme)}</span>
+    <h3 style="font-size:30px">${esc(n.title)}</h3>
+    <p style="font-weight:700">${esc(fd(n.date))} · ${esc(hours(n))}</p>
+    <p>Animé par <b>${esc(n.anime)}</b> · ${PLACES} places</p>
+    <div class="card" style="gap:8px">${detail(n)}</div></div>`;
+  if (up.length > 1) h += `<h3>Ensuite</h3>` + up.slice(1).map(a => { const c = th(a.theme), d = pd(a.date); return `<div class="ev"><div class="date" style="background:${c[0]};color:${c[1]}"><small>${JOURS[d.getDay()].slice(0,3).toUpperCase()}</small><b>${d.getDate()}</b></div><div style="display:flex;flex-direction:column;gap:6px;flex:1"><span style="font-size:14px;font-weight:800;color:var(--co2)">${esc(a.theme)}</span><b style="font-size:19px;line-height:1.2">${esc(a.title)}</b><span class="muted" style="font-size:16px">${esc(fd(a.date))} · ${esc(hours(a))} · avec ${esc(a.anime)}</span>${detail(a)}</div></div>`; }).join('');
+} else {
+  h += `<div class="hero"><h3>Pas d'atelier prévu pour l'instant</h3><p>Le prochain programme arrive bientôt !</p></div>`;
+}
+h += `<div class="banner ok"><span>🙋 <b>Pour réserver votre place</b> ou proposer un atelier, prévenez directement ${esc(ORGANISATEUR)}.</span></div>`;
+h += `<div class="banner info"><span>🔒 Pour votre sécurité, l'adresse n'est pas publiée ici : ${esc(ORGANISATEUR)} la communique aux personnes inscrites.</span></div>`;
+h += `<div class="card"><h3>Les invités du cercle</h3><div class="chips">${INVITES.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div><p class="muted" style="font-size:16px">Organisé et accueilli par ${esc(ORGANISATEUR)}.</p></div>`;
+document.getElementById('main').innerHTML = h;
+</script>
+</body>
+</html>

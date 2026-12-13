@@ -1,5 +1,6 @@
-# Talents & Thé — programme des ateliers (lecture seule)
+# Talents & Thé
 
-Page statique publiée avec GitHub Pages. Aucune adresse ni donnée personnelle (prénoms seulement).
+- `index.html` : version de test de l'appli (tous les boutons fonctionnent ; les données restent sur l'appareil de chaque personne).
+- `programme.html` : programme des ateliers en lecture seule.
 
-Pour mettre à jour le programme : modifier le bloc « DONNÉES » en haut du script dans `index.html`.
+Aucune adresse ni donnée personnelle n'est publiée (prénoms seulement).
